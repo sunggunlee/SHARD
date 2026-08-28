@@ -1,0 +1,18 @@
+{
+  "capture_status": "example_only",
+  "suite_name": "libero_spatial",
+  "task_id": 8,
+  "trial_seed": 1,
+  "task_prompt": "Replace this example by running tools/capture_initial_gt_state.py in the CaP-X LIBERO environment.",
+  "coordinate_frame": "robot_base",
+  "objects": {
+    "example_object": {
+      "position_xyz_m": [0.0, 0.0, 0.0],
+      "quaternion_wxyz": [1.0, 0.0, 0.0, 0.0]
+    }
+  },
+  "robot": {
+    "cartesian_pose": [],
+    "joint_positions": []
+  }
+}

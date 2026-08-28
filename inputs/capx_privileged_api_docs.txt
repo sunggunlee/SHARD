@@ -1,0 +1,108 @@
+get_observation() -> dict[str, typing.Any]
+  Doc:
+    Get the observation of the environment.
+    
+    robot_cartesian_pos[:3] is the panda_hand position, not the TCP
+    position goto_pose expects. If you need to use it as a goto_pose
+    target, subtract [0, 0, 0.1] first (see goto_pose's doc).
+
+    Returns:
+        observation:
+            A dictionary containing the observation of the environment.
+            The dictionary contains the following keys:
+            - ["agentview"]["images"]["rgb"]: Current color camera image as a numpy array of shape (H, W, 3), dtype uint8.
+            - ["agentview"]["images"]["depth"]: Current depth camera image as a numpy array of shape (H, W), dtype float32.
+            - ["agentview"]["intrinsics"]: Camera intrinsic matrix as a numpy array of shape (3, 3), dtype float64.
+            - ["agentview"]["pose_mat"]: Camera extrinsic matrix as a numpy array of shape (4, 4), dtype float64.
+            - ["robot0_eye_in_hand"]["images"]["rgb"]: Current wrist camera image as a numpy array of shape (H, W, 3), dtype uint8.
+            - ["robot0_eye_in_hand"]["images"]["depth"]: Current wrist camera depth image as a numpy array of shape (H, W), dtype float32.
+            - ["robot0_eye_in_hand"]["intrinsics"]: Wrist camera intrinsic matrix as a numpy array of shape (3, 3), dtype float64.
+            - ["robot0_eye_in_hand"]["pose_mat"]: Wrist camera extrinsic matrix as a numpy array of shape (4, 4), dtype float64.
+            - ["robot_cartesian_pos"]: Current end-effector (panda_hand) pose in the robot/world frame as a numpy array of shape (8,), dtype float64. The first 3 elements are the robot's end-effector XYZ, the next 4 elements are the quaternion wxyz, and the last element is the gripper position normalized, 0 (closed) to 1 (open).
+            - ["robot_joint_pos"]: Current joint positions as a numpy array of shape (7,), dtype float64. The last element is the gripper position normalized, 0 (closed) to 1 (open).
+
+get_object_pose(object_name: str) -> tuple[numpy.ndarray, numpy.ndarray]
+  Doc:
+    Get the pose of an object in the environment from a natural language description.
+    The quaternion from get_object_pose may be unreliable, so disregard it and use the grasp pose quaternion OR (0, 0, 1, 0) wxyz as the gripper down orientation if using this for placement position.
+    
+    Args:
+        object_name: The name of the object to get the pose of, in underscore separated lowercase words.
+    
+    Returns:
+        position: (3,) XYZ in meters.
+        quaternion_wxyz: (4,) WXYZ unit quaternion.
+
+get_all_object_poses() -> dict[str, tuple[numpy.ndarray, numpy.ndarray]]
+  Doc:
+    Get the poses of all objects in the scene (both movable and fixed).
+    
+    Returns:
+        Dictionary mapping object name to a tuple of:
+            position: (3,) XYZ in meters.
+            quaternion_wxyz: (4,) WXYZ unit quaternion.
+
+sample_grasp_pose(object_name: str) -> tuple[numpy.ndarray, numpy.ndarray]
+  Doc:
+    Sample a grasp pose for an object in the environment from a natural language description.
+    Do use the grasp sample quaternion from sample_grasp_pose.
+    
+    Args:
+        object_name: The name of the object to sample a grasp pose for, in underscore separated lowercase words.
+    
+    Returns:
+        position: (3,) XYZ in meters.
+        quaternion_wxyz: (4,) WXYZ unit quaternion.
+
+goto_pose(position: numpy.ndarray, quaternion_wxyz: numpy.ndarray, z_approach: float = 0.0) -> None
+  Doc:
+    Go to pose using Inverse Kinematics.
+    Rule of thumb: if `position` comes from
+    get_observation()["robot_cartesian_pos"][:3], subtract [0, 0, 0.1]
+    from it first (assumes top-down orientation [0,1,0,0] — this is what
+    sample_grasp_pose always returns). Do this once, store it in a
+    variable, and pass that variable in.
+    
+    There is no need to call a second goto_pose with the same position and quaternion_wxyz after calling it with z_approach.
+    Args:
+        position: (3,) XYZ in meters.
+        quaternion_wxyz: (4,) WXYZ unit quaternion.
+        z_approach: (float) Z-axis distance offset for goto_pose insertion approach motion. Will first arrive at position + z_approach meters in Z-axis before moving to the requested pose. Useful for more precise grasp approaches. Default is 0.0. For top-down grasp motions, use the benchmark-calibrated default z_approach=0.1
+    Returns:
+        None
+
+open_gripper() -> None
+  Doc:
+    Open gripper fully.
+    
+    Args:
+        None
+
+close_gripper() -> None
+  Doc:
+    Close gripper fully.
+    
+    Args:
+        None
+
+goto_pose_interactive_cartesian(target_pose_predicate: Callable[[], Tuple[numpy.ndarray, numpy.ndarray]], replan_interval_s: float = 0.0, lin_vel_norm: float = 1.0, ang_vel_norm: float = 2.0, z_approach: float = 0.0, timeout_s: float = 20.0) -> None
+  Doc:
+    Go to pose using Inverse Kinematics.
+    Target pose is updated regularly.
+    Trajectory is mostly linear in Cartesian space.
+
+    Same rule of thumb as goto_pose: if a position from
+    get_observation()["robot_cartesian_pos"][:3] is used, subtract
+    [0, 0, 0.1] first, once, before building target_pose_predicate.
+    Do not call get_observation() again inside target_pose_predicate to
+    recompute the target — capture the corrected position once, outside
+    the function, and have the predicate return that fixed value.
+
+    Args:
+        target_pose_predicate: A function that returns the target position (3,) and WXYZ quaternion (4,) of the target pose.
+        replan_interval_s: The interval at which to update the target pose. Default is 0.0, which means no replanning.
+        lin_vel_norm: The desired EEF linear velocity norm in m/s. Default is 1.0.
+        ang_vel_norm: The desired EEF angular velocity norm in rad/s. Default is 2.0.
+        z_approach: The Z-axis distance offset for goto_pose insertion approach motion. Will first arrive at position + z_approach meters in Z-axis before moving to the requested pose. Useful for more precise grasp approaches. Default is 0.0.
+    Returns:
+        None

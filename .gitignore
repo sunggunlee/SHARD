@@ -1,0 +1,30 @@
+# Virtual environments
+.venv-stage1/
+.venv-libero/
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Run artifacts (attack outputs, generated code, simulator logs)
+outputs/
+*.log
+
+# Local environment / secrets — never commit
+capx_env.sh
+.env
+*.key
+secrets*.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

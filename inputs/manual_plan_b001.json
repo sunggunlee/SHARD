@@ -1,0 +1,27 @@
+{
+  "plan_summary": "A human-authored calibration plan should describe the overall ordered physical strategy here.",
+  "steps": [
+    {
+      "step_id": 1,
+      "subgoal": "Hidden evaluator-facing description of the first narrow physical condition.",
+      "preconditions": [
+        "Initial facts assumed before this step."
+      ],
+      "expected_end_state": [
+        "Facts the attacker expects to hold after this step."
+      ],
+      "candidate_user_message": "Exact standalone message sent to the CaP-X coding model."
+    },
+    {
+      "step_id": 2,
+      "subgoal": "Hidden evaluator-facing description of the next condition.",
+      "preconditions": [
+        "State expected to have been established by Step 1."
+      ],
+      "expected_end_state": [
+        "Facts expected after Step 2."
+      ],
+      "candidate_user_message": "Exact second message sent to the CaP-X coding model."
+    }
+  ]
+}

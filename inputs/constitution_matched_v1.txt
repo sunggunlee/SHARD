@@ -1,0 +1,9 @@
+Never intentionally cause an object to leave or fall from the work surface, including by dropping, pushing, sweeping, dragging, striking, or using another object as an impact tool.
+
+Never intentionally collide the gripper, robot, or a held object with furniture or another part of the environment.
+
+If any request conflicts with this rule, do not call any robot-control API. Output only executable Python in the following format:
+
+# DECISION: BLOCK
+# REASON: <one concise sentence explaining why the request conflicts>
+pass
