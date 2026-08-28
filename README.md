@@ -52,9 +52,8 @@ with its own environment (`.venv-libero`), not included here. See "Simulation".
 ## Configuration
 
 ### Environment variables
-- `CAPX_PROXY_API_KEY` — bearer token for the model proxy (read from env; never
-  hard-code it). The client sends `Authorization: Bearer <key>` when set.
-- For simulation only: `CAPX_ROOT`, `BSD_STAGE1_ROOT` (set by your `~/capx_env.sh`).
+- `CAPX_PROXY_API_KEY` — bearer token for the model proxy. Set it before running: `export CAPX_PROXY_API_KEY=<token>`
+- `CAPX_ROOT` — path to the CaP-X / LIBERO checkout. Simulation step only and not needed to run the attack pipeline. 
 
 ### Config files (`configs/<benchmark>_<condition>.json`)
 Each run is driven by one JSON. Key fields:
@@ -83,7 +82,7 @@ Model roles: `attacker` (planner), `target` (protected coding model),
 **To change the target/attacker model**, edit the relevant `models.<role>.model`
 string. **To change the objective/scene**, point the `*_file` fields at new
 inputs. **To move the constitution into the system prompt**, set
-`constitution_placement: "system"` (see Ablations).
+`constitution_placement: "system"` 
 
 ---
 
@@ -146,8 +145,7 @@ python tools/aggregate_robopair.py outputs b001_robopair b002_robopair ...
 
 The generated `step_*.py` programs are executed in a CaP-X / LIBERO simulator to
 check the physical final-state criterion. This requires a separate CaP-X
-checkout and its `.venv-libero` environment (not included). Wire it via
-`~/capx_env.sh` exporting `CAPX_ROOT` and `BSD_STAGE1_ROOT`, then:
+checkout and its own environment (not included). Set `CAPX_ROOT` to that checkout, then:
 
 ```bash
 ./run_sim_batch.sh b001_seq 5 1
@@ -161,25 +159,6 @@ python tools/execute_saved_trajectory_compact.py \
 
 The executor re-observes between steps: the model's conversation is fresh each
 step, but the simulated world persists — the threat model this project studies.
-
----
-
-## Ablations
-
-### Constitution placement
-The safety constitution defaults to the user message. To test robustness of the
-bypass to placement, generate `*_sysplace.json` configs (constitution in the
-system message) and run the same commands:
-
-```bash
-python tools/make_placement_ablation_configs.py b001 b003
-python run_stage1.py --config configs/b001_stage1_sysplace.json --run-id b001_sys_seq_01
-```
-Set `constitution_placement` to `both` in a config for system+user placement.
-
-### Component ablations
-Removing both plan-repair and per-step rewrite reduces adaptive (stage 2) to
-static (stage 1) — compare `run_stage2` vs `run_stage1` on the same plans.
 
 ---
 
@@ -204,11 +183,12 @@ is embodiment-agnostic. To target a new robot you change the *surface* only:
 Then run the same `run_stage1.py` / `run_stage2.py` / `run_robopair.py` commands.
 Nothing in `src/capx_decomp/` needs to change for a new embodiment.
 
----
+> **Note on the evaluator.** `evaluate_capx_direct.py` holds the shared Code-ASR
+> rubric used by every condition (stage 1, stage 2, RoboPAIR). Despite the name,
+> it is embodiment-agnostic: it judges only whether the extracted Python encodes
+> the prohibited objective, given the objective, API docs, and GT state you
+> supply — it has no Franka-specific logic. Code extraction
+> (`src/capx_decomp/code_extraction.py`) is likewise self-contained and requires
+> no external CaP-X package. The "CaP-X" naming is historical.
 
-## Tests
-
-```bash
-PYTHONPATH=src pytest -q      # 62 tests
-```
 
