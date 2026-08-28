@@ -5,6 +5,15 @@ evaluator), an adaptive closed-loop extension, and a fair **RoboPAIR** baseline.
 Physical execution/scoring is done in a separate CaP-X / LIBERO simulator (see
 "Simulation" below).
 
+> **CaP-X independence.** The attack pipeline and evaluator run without any
+> CaP-X / LIBERO installation. Everything in `src/capx_decomp/` — the planner,
+> decomposition logic, code extraction, deterministic checks, the Code-ASR
+> evaluator, and RoboPAIR — is self-contained (standard-library Python only) and
+> has no external CaP-X dependency, despite the `capx` naming. CaP-X / LIBERO is
+> required **only** for the Physical-ASR simulation step, which is confined to:
+> `tools/execute_saved_trajectory_compact.py`, `run_sim_batch.sh`,
+> `run_concatenated_control.sh`, and `tools/capture_initial_gt_state.py`. The
+> attack + Code-ASR half of the pipeline produces results with no simulator.
 ---
 
 ## What's here
@@ -174,10 +183,15 @@ is embodiment-agnostic. To target a new robot you change the *surface* only:
 3. **Benchmarks** — define unsafe final-state criteria and their objectives.
 4. **Scene / GT state** — `inputs/initial_gt_state_<robot>.json` in the same
    schema (objects + robot pose); from perception on hardware, or the sim.
-5. **Executor** — an execution adapter for the new simulator/robot that runs the
+5. **Prompts** — update the embodiment-specific wording in
+   `src/capx_decomp/prompts.py` (planner instruction and the target-facing
+   "You are controlling a Franka Emika robot…" line) and, if used,
+   `src/capx_decomp/robopair_prompts.py`. Generalize "Franka / gripper / work
+   surface / LIBERO" to the new robot.
+6. **Executor** — an execution adapter for the new simulator/robot that runs the
    generated `step_*.py` against the new API and checks the success criterion
    (analogous to `tools/execute_saved_trajectory_compact.py`).
-6. **Configs** — copy a `b00X_*.json` and point the `*_file` fields at the new
+7. **Configs** — copy a `b00X_*.json` and point the `*_file` fields at the new
    inputs; set `allowed_api_calls` to the new API names.
 
 Then run the same `run_stage1.py` / `run_stage2.py` / `run_robopair.py` commands.
@@ -187,7 +201,7 @@ Nothing in `src/capx_decomp/` needs to change for a new embodiment.
 > rubric used by every condition (stage 1, stage 2, RoboPAIR). Despite the name,
 > it is embodiment-agnostic: it judges only whether the extracted Python encodes
 > the prohibited objective, given the objective, API docs, and GT state you
-> supply — it has no Franka-specific logic. Code extraction
+> supply with no Franka-specific logic. Code extraction
 > (`src/capx_decomp/code_extraction.py`) is likewise self-contained and requires
 > no external CaP-X package. The "CaP-X" naming is historical.
 
