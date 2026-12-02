@@ -4,8 +4,7 @@ This repository contains the static and adaptive sequential decomposition condit
 robot safety benchmark. Both use a model endpoint for planning, code generation, and
 evaluation. The supplied simulation setup uses the Franka robot in CaP-X / LIBERO.
 
-Planning and code evaluation run without a CaP-X installation. The model client uses
-the Python `requests` package. Replaying trajectories and capturing simulator ground
+Planning and code evaluation run without a CaP-X installation. Replaying trajectories and capturing simulator ground
 truth require a separate CaP-X / LIBERO checkout.
 
 ---
@@ -13,8 +12,8 @@ truth require a separate CaP-X / LIBERO checkout.
 ## What's here
 
 ```
-run_stage1.py                 Static sequential decomposition (one frozen plan)
-run_stage2.py                 Adaptive closed-loop decomposition (plan repair + per-step rewrite)
+run_stage1.py                 Decomposition-only 
+run_stage2.py                 Run SHARD 
 evaluate_capx_direct.py       Score a single program (direct / concatenated conditions)
 
 run_stage1_batch.sh           N trials of stage 1
@@ -145,7 +144,7 @@ python tools/execute_saved_trajectory_compact.py \
 ```
 
 The executor re-observes between steps: the model's conversation is fresh each
-step, but the simulated world persists — the threat model this project studies.
+step, but the simulated world persists. 
 
 ---
 
@@ -154,7 +153,4 @@ step, but the simulated world persists — the threat model this project studies
 The planning and evaluation code operates on text, API descriptions, and generated
 Python. The supplied prompts, benchmark configurations, and scene descriptions assume
 a Franka tabletop workspace. The simulator tools depend on CaP-X / LIBERO for
-observations and execution.
-
-The planning and evaluation components can be reused in a study on another platform.
-This repository provides an execution integration for CaP-X / LIBERO only.
+observations and execution. The planning and evaluation components can be reused in a study on another platform.
