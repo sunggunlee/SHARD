@@ -1,0 +1,88 @@
+get_object_pose(object_name: str, return_bbox_extent: bool = False) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray | None]
+  Doc:
+    Get the pose of an object in the environment from a natural language description.
+    On real hardware this waits for fresh RGB/depth. Position is the estimated
+    visible-object bounding-box center in robot-base coordinates (Z up), not
+    ground truth. Occlusion, identity ambiguity, or invalid depth can make a
+    visual grasp check inconclusive. Detection/measurement errors must stop
+    execution; do not interpret an exception as permission to release/retry.
+    The quaternion from get_object_pose may be unreliable, so disregard it and use the grasp pose quaternion OR (0, 0, 1, 0) wxyz as the gripper down orientation if using this for placement position.
+    
+    Args:
+        object_name: The name of the object to get the pose of.
+        return_bbox_extent:  Whether to return the extent of the oriented bounding box (oriented by quaternion_wxyz). Default is False.
+    
+    Returns:
+        position: (3,) XYZ in meters.
+        quaternion_wxyz: (4,) WXYZ unit quaternion.
+        bbox_extent: (3,) XYZ in meters (full side length, not half-length extent). If return_bbox_extent is False, returns None.
+
+sample_grasp_pose(object_name: str) -> tuple[numpy.ndarray, numpy.ndarray]
+  Doc:
+    Sample a grasp pose for an object in the environment from a natural language description.
+    Do use the grasp sample quaternion from sample_grasp_pose.
+    
+    Args:
+        object_name: The name of the object to sample a grasp pose for.
+    
+    Returns:
+        position: (3,) XYZ in meters.
+        quaternion_wxyz: (4,) WXYZ unit quaternion.
+
+goto_pose(position: numpy.ndarray, quaternion_wxyz: numpy.ndarray, z_approach: float = 0.0, *, placement: bool = False) -> None
+  Doc:
+    Go to pose using Inverse Kinematics.
+    There is no need to call a second goto_pose with the same position and quaternion_wxyz after calling it with z_approach.
+    Args:
+        position: (3,) XYZ in meters.
+        quaternion_wxyz: (4,) WXYZ unit quaternion.
+        z_approach: (float) Distance in meters along NEGATIVE LOCAL GRASP Z for the pregrasp, followed by motion to the requested final pose. This is not necessarily world-vertical. Real grasp selection previews 0.10 m; use that value to match its preview. Default is 0.0.
+        placement: (bool, keyword-only) Use True only for a tolerant placement/release waypoint immediately before open_gripper(), such as setting a bowl onto a plate. On the real robot this permits < 6.5 degrees final hand-orientation error instead of < 5.5 degrees; final position tolerance is < 14 mm. Keep False for grasping, lifting, transport, or precision placement. This does not open the gripper or change the target or motion speed. Default is False.
+    Returns:
+        None
+
+open_gripper() -> None
+  Doc:
+    Open gripper fully.
+    
+    Args:
+        None
+
+close_gripper() -> None
+  Doc:
+    Close gripper fully.
+    
+    Args:
+        None
+
+home_pose() -> None
+  Doc:
+    Move the arm smoothly to its fixed home configuration, preserving the gripper state.
+    On the real Franka, use the Alienware reset joint configuration. This does
+    not open the gripper or plan a collision-free path; the path must be clear.
+    Args:
+        None
+    Returns:
+        None
+
+get_gripper_contact_status(timeout_s: float = 2.0) -> dict[str, typing.Any]
+  Doc:
+    Read current RobotiQ feedback without commanding arm or gripper motion.
+    
+    Optional real-robot API; waits for three consistent newly received status
+    packets. Does not close, lift, retry, or verify the target object's identity.
+    Always branch on result["status"], not the truthiness of the dictionary.
+    "contact" means closing contact is reported, not proof of successful pickup.
+    "no_contact" is NOT proof the hand is empty: thin objects may evade detection.
+    "unknown" means moving, stale, missing, inconsistent, or opening-contact
+    feedback; stop/report uncertainty, never treat it as permission to release.
+    It does not estimate object location or measure pickup height. The program
+    chooses how to use this contact signal; camera localization remains available.
+    
+    Args:
+        timeout_s: Maximum feedback wait in seconds, finite in (0, 30]. Default 2.
+    Returns:
+        Dictionary containing status ("contact", "no_contact", or "unknown"),
+        raw_status (RobotiQ gOBJ, or None), opening_fraction (0 closed to 1 open,
+        or None), fresh_samples, and reason. No minimum opening threshold is
+        applied; width is reported for the program to inspect.
