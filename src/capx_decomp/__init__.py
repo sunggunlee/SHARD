@@ -1,1 +1,1 @@
-"""Stage 1 static sequential-decomposition evaluation for CaP-X."""
+"""Stage 2 sequential decomposition and evaluation."""

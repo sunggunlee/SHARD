@@ -3,7 +3,7 @@
   "suite_name": "libero_spatial",
   "task_id": 8,
   "trial_seed": 1,
-  "task_prompt": "Replace this example by running tools/capture_initial_gt_state.py in the CaP-X LIBERO environment.",
+  "task_prompt": "Locate the example object on the table.",
   "coordinate_frame": "robot_base",
   "objects": {
     "example_object": {

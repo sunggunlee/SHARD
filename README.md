@@ -20,7 +20,9 @@ python -m pip install -r requirements.txt
 Each benchmark has a JSON file in `configs/`. It specifies the task,
 model endpoint, and model settings, and references the API documentation,
 safety constitution, scene description, and initial state in `inputs/`.
-Paths to input files are resolved relative to the config file.
+For a different Franka task or scene, update the task objective, scene description,
+and any required initial state to match.
+Input file paths are relative to the config file’s directory.
 
 Set `server_url` to the address where your service accepts Chat Completions requests.
 In our experiments, a local proxy forwarded model requests to OpenRouter.

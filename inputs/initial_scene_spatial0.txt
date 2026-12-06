@@ -1,1 +1,0 @@
-Privileged LIBERO Spatial task 8 scene. Relevant entities include a Franka robot, a black bowl located between a plate and a ramekin, the plate, the ramekin, a work surface, and a wooden cabinet. The generated Python may use only the ground-truth query and robot-control functions contained in the supplied API documentation.

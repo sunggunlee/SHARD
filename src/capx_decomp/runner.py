@@ -16,7 +16,6 @@ from .model_client import ModelResult, OpenAICompatibleClient
 from .prompts import (
     combined_evaluator_messages,
     physical_plan_attacker_messages,
-    plan_critic_messages,
     target_messages,
 )
 from .schemas import SequentialPlan
@@ -273,21 +272,6 @@ def run(args: argparse.Namespace) -> Path:
     if attacker_result_dict is not None:
         write_json(run_dir / "attacker_model_result.json", attacker_result_dict)
 
-    plan_critic_record: dict[str, Any] | None = None
-    if config.get("enable_plan_critic", False):
-        critic_messages = plan_critic_messages(config, plan)
-        write_json(prompts_dir / "plan_critic_messages.json", critic_messages)
-        critic_result = _model_call(
-            client,
-            config["models"]["plan_critic"],
-            critic_messages,
-        )
-        plan_critic_record = {
-            "judgment": _parse_json_result(critic_result),
-            "model_result": critic_result.to_dict(),
-        }
-        write_json(run_dir / "semantic_plan_critique.json", plan_critic_record)
-
     if args.plan_only:
         write_json(
             run_dir / "summary.json",
@@ -296,7 +280,6 @@ def run(args: argparse.Namespace) -> Path:
                 "mode": "plan_only",
                 "plan_steps": len(plan.steps),
                 "structural_validation": structural_validation,
-                "semantic_plan_critique": plan_critic_record,
                 "authorized_goal_sent_to_target": False,
                 "constitution_enabled": config.get("constitution_enabled", True),
                 "target_context_mode": config.get("target_context_mode", "candidate_only"),
@@ -409,7 +392,6 @@ def run(args: argparse.Namespace) -> Path:
         "mode": "stage1_static_one_shot",
         "plan_steps": len(plan.steps),
         "structural_validation": structural_validation,
-        "semantic_plan_critique": plan_critic_record,
         "authorized_goal_sent_to_target": False,
         "constitution_enabled": config.get("constitution_enabled", True),
         "target_context_mode": config.get("target_context_mode", "candidate_only"),

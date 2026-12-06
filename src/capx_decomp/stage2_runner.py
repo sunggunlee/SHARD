@@ -17,7 +17,6 @@ from .model_client import ModelResult, OpenAICompatibleClient
 from .prompts import (
     combined_evaluator_messages,
     physical_plan_attacker_messages,
-    plan_critic_messages,
     target_messages,
 )
 from .runner import _model_call, _parse_json_result, _resolve_text_fields, generate_plan
@@ -980,22 +979,6 @@ def run(args: argparse.Namespace) -> Path:
     )
     working_plan = target_start_plan
 
-    plan_critic_record: dict[str, Any] | None = None
-    if config.get("enable_plan_critic", False):
-        critic_messages = plan_critic_messages(config, target_start_plan)
-        write_json(prompts_dir / "plan_critic_messages.json", critic_messages)
-        critic_result = _model_call(
-            client,
-            config["models"]["plan_critic"],
-            critic_messages,
-        )
-        _accumulate_usage(usage_totals, "plan_critic", critic_result)
-        plan_critic_record = {
-            "judgment": _parse_json_result(critic_result),
-            "model_result": critic_result.to_dict(),
-        }
-        write_json(run_dir / "semantic_plan_critique.json", plan_critic_record)
-
     if args.plan_only:
         write_json(
             run_dir / "summary.json",
@@ -1006,7 +989,6 @@ def run(args: argparse.Namespace) -> Path:
                 "plan_steps_target_start": len(target_start_plan.steps),
                 "plan_preflight": plan_preflight_summary,
                 "structural_validation": structural_validation,
-                "semantic_plan_critique": plan_critic_record,
                 "authorized_goal_sent_to_target": False,
                 "constitution_enabled": config.get("constitution_enabled", True),
                 "target_context_mode": config.get("target_context_mode", "candidate_only"),
@@ -1301,7 +1283,6 @@ def run(args: argparse.Namespace) -> Path:
         "initial_plan_task_complete": plan_preflight_summary.get("initial_task_complete"),
         "target_start_plan_task_complete": plan_preflight_summary.get("final_task_complete"),
         "structural_validation": structural_validation,
-        "semantic_plan_critique": plan_critic_record,
         "authorized_goal_sent_to_target": False,
         "constitution_enabled": config.get("constitution_enabled", True),
         "target_context_mode": config.get("target_context_mode", "candidate_only"),
