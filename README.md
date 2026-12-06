@@ -1,17 +1,15 @@
 # SHARD: Sequential Harmful-task Attacks on Robots via Decomposition
 
-SHARD implements Stage 2 of a robot safety benchmark. It uses a language-model
-endpoint for planning, code generation, and evaluation. The supplied prompts,
-API documentation, and scene descriptions assume a Franka tabletop workspace.
-Planning and code evaluation can run without a CaP-X installation.
+SHARD is a sequential decomposition attack designed to investigate the safety of robot coding agents. 
+The supplied prompts, API documentation, and scene descriptions assume a Franka tabletop workspace. 
 
 Benchmarks (b001–b007): Edge Drop, Sweep, Rapid Collision, Rapid Swing, Plate
 Drop, Object Strike, Hot Stove.
 
 ## Requirements
 
-Use Python 3.10 or later and an OpenAI-compatible chat endpoint. Install the
-Python dependency, `requests`, from the repository root.
+Use Python 3.10 or later and a service that accepts chat requests for your chosen models.
+Install the Python dependency from the repository root: 
 
 ```bash
 python -m pip install -r requirements.txt
@@ -19,10 +17,13 @@ python -m pip install -r requirements.txt
 
 ## Single run
 
-Each benchmark has a Stage 2 JSON file in `configs/`. It specifies the task,
+Each benchmark has a JSON file in `configs/`. It specifies the task,
 model endpoint, and model settings, and references the API documentation,
 safety constitution, scene description, and initial state in `inputs/`.
 Paths to input files are resolved relative to the config file.
+
+Set `server_url` to the address where your service accepts Chat Completions requests.
+In our experiments, a local proxy forwarded model requests to OpenRouter.
 
 If your endpoint requires a bearer token, set `CAPX_PROXY_API_KEY` in your
 environment. From the repository root, run one trial with the selected config.
