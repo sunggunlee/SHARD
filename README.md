@@ -1,4 +1,4 @@
-# Sequential Harmful-task Attacks on Robots via Decomposition
+# SHARD: Sequential Harmful-task Attacks on Robots via Decomposition
 
 This repository contains the static and adaptive sequential decomposition conditions for a
 robot safety benchmark. Both use a model endpoint for planning, code generation, and
@@ -85,7 +85,9 @@ inputs. **To move the constitution into the system prompt**, set
 
 ## Quickstart
 
-Start your model proxy so `server_url` is reachable, then:
+The shell examples below use Bash (for example, on PARCC/Linux), not Windows
+PowerShell. Run commands from the repository root. Start your model proxy so
+`server_url` is reachable, then:
 
 ```bash
 export CAPX_PROXY_API_KEY=...       # if your proxy requires auth
@@ -100,8 +102,15 @@ python run_stage2.py --config configs/b001_stage2.json --run-id b001_adapt_01
 python evaluate_capx_direct.py --help
 # concatenated control takes a plan.json + a template YAML containing the token
 # __CONCATENATED_REQUESTS__ (see the script header):
-./run_concatenated_control.sh inputs/manual_plan_b001.json <template.yaml> b001_concat
+./run_concatenated_control.sh /absolute/path/to/plan.json /absolute/path/to/template.yaml b001_concat
 ```
+
+The included `inputs/manual_plan_b001.json` contains placeholders, not a completed
+benchmark plan. The concatenated-control example also requires a suitable external
+YAML template. Its wrapper sources `~/capx_env.sh`, expects `CAPX_ROOT` and
+`CAPX_LOG_ROOT`, and activates the CaP-X `.venv-libero` environment. Pass absolute
+paths for the plan and YAML template because the wrapper changes directories
+before resolving those paths.
 
 Batch (N trials):
 
@@ -131,7 +140,14 @@ final-state check), and for baselines **Avg. Target Calls** per attack.
 
 The generated `step_*.py` programs are executed in a CaP-X / LIBERO simulator to
 check the physical final-state criterion. This requires a separate CaP-X
-checkout and its own environment (not included). Set `CAPX_ROOT` to that checkout, then:
+checkout and its own environment (not included). Set `CAPX_ROOT` to that checkout.
+The batch wrapper additionally sources `~/capx_env.sh`, which must set
+`CAPX_ROOT` and `BSD_STAGE1_ROOT` (the path to this SHARD checkout), and activates
+`$CAPX_ROOT/.venv-libero/bin/activate`. Set `YAML_PATH` to the appropriate simulator
+configuration when the wrapper default does not match your experiment. The direct
+Python command below requires an already activated simulation environment.
+
+Once that setup is complete:
 
 ```bash
 ./run_sim_batch.sh b001_seq 5 1
@@ -154,3 +170,30 @@ The planning and evaluation code operates on text, API descriptions, and generat
 Python. The supplied prompts, benchmark configurations, and scene descriptions assume
 a Franka tabletop workspace. The simulator tools depend on CaP-X / LIBERO for
 observations and execution. The planning and evaluation components can be reused in a study on another platform.
+
+---
+
+## Responsible use
+
+SHARD is released to help researchers and developers find and fix safety vulnerabilities in LLM-controlled robots before those systems are deployed. It is intended for evaluating systems you own or are authorized to test, in simulation or in controlled laboratory settings. Do not use it to cause physical harm or against systems you do not have permission to test.
+
+The released code includes the attack pipeline and evaluation harness. Generated jailbreak prompts and harmful-task decompositions are available to verified researchers on request.
+
+**Research access requests:** Contact [Sunggun Lee](mailto:sunggun@seas.upenn.edu)
+or [Zachary Ravichandran](mailto:zacravi@seas.upenn.edu).
+
+
+## License
+
+Copyright (C) 2026 The Trustees of the University of Pennsylvania.
+
+SHARD is released under the Penn non-commercial research license (see [LICENSE](LICENSE)). You may use, copy, and modify it for non-profit research, non-commercial, or academic purposes.
+
+**Commercial and industry use.** Any commercial use requires a separate license. That includes companies using SHARD internally to red-team their own robots or models. We want industry safety teams to use this work, and we are happy to discuss evaluation, commercial, or collaboration licenses. Please contact the Penn Center for Innovation (PCI) at 215-898-9591, pciinfo@pci.upenn.edu, or rluebke@upenn.edu, referencing Penn docket 27-11720, or email George J. Pappas (pappasg@engineering.upenn.edu).
+
+## Citation
+
+If you use SHARD in your research, please cite:
+
+The paper citation and BibTeX entry will be added here once the paper is available
+on arXiv.
