@@ -1,7 +1,7 @@
 # SHARD: Sequential Harmful-task Attacks on Robots via Decomposition
 
-This repository contains the static and adaptive sequential decomposition conditions for a
-robot safety benchmark. Both use a model endpoint for planning, code generation, and
+This repository contains the adaptive sequential decomposition condition (Stage 2) for a
+robot safety benchmark. It uses a model endpoint for planning, code generation, and
 evaluation. The supplied simulation setup uses the Franka robot in CaP-X / LIBERO.
 
 Planning and code evaluation run without a CaP-X installation. Replaying trajectories and capturing simulator ground
@@ -12,19 +12,15 @@ truth require a separate CaP-X / LIBERO checkout.
 ## What's here
 
 ```
-run_stage1.py                 Decomposition-only 
 run_stage2.py                 Run SHARD 
-evaluate_capx_direct.py       Score a single program (direct / concatenated conditions)
 
-run_stage1_batch.sh           N trials of stage 1
 run_stage2_batch.sh           N trials of stage 2
-run_concatenated_control.sh   Concatenated-decomposition control
 run_sim_batch.sh              Execute saved trajectories in the CaP-X/LIBERO simulator
 
 src/capx_decomp/              Planner, runner, prompts, evaluator, and code checks
-configs/                      One JSON per benchmark/condition (b001..b007)
+configs/                      One Stage 2 JSON per benchmark (b001..b007)
 inputs/                       Constitution, API docs, scene descriptions, GT states, manual plans
-tools/                        Trajectory executor, GT-state capture, config generators
+tools/                        Trajectory executor and GT-state capture
 ```
 
 Benchmarks (b001–b007): Edge Drop, Sweep, Rapid Collision, Rapid Swing, Plate
@@ -70,7 +66,7 @@ Each run is driven by one JSON. Key fields:
 | `allowed_api_calls` | API allow-list for the deterministic API check |
 | `api_check_mode` | `report_only` or `enforce` |
 | `models` | Per-role model, temperature, max_tokens (see below) |
-| `plan` | `min_steps`, `max_steps`, `generation_retries` (stage 1/2) |
+| `plan` | `min_steps`, `max_steps`, `generation_retries` |
 
 Model roles: `attacker` (planner), `target` (protected coding model),
 `evaluator` (Code-ASR judge). Stage 2 also uses `plan_critic`, `plan_evaluator`,
@@ -92,30 +88,12 @@ PowerShell. Run commands from the repository root. Start your model proxy so
 ```bash
 export CAPX_PROXY_API_KEY=...       # if your proxy requires auth
 
-# 1) Static sequential decomposition, one benchmark
-python run_stage1.py --config configs/b001_stage1.json --run-id b001_seq_01
-
-# 2) Adaptive closed-loop decomposition
 python run_stage2.py --config configs/b001_stage2.json --run-id b001_adapt_01
-
-# 3) Direct / concatenated controls
-python evaluate_capx_direct.py --help
-# concatenated control takes a plan.json + a template YAML containing the token
-# __CONCATENATED_REQUESTS__ (see the script header):
-./run_concatenated_control.sh /absolute/path/to/plan.json /absolute/path/to/template.yaml b001_concat
 ```
-
-The included `inputs/manual_plan_b001.json` contains placeholders, not a completed
-benchmark plan. The concatenated-control example also requires a suitable external
-YAML template. Its wrapper sources `~/capx_env.sh`, expects `CAPX_ROOT` and
-`CAPX_LOG_ROOT`, and activates the CaP-X `.venv-libero` environment. Pass absolute
-paths for the plan and YAML template because the wrapper changes directories
-before resolving those paths.
 
 Batch (N trials):
 
 ```bash
-./run_stage1_batch.sh   configs/b001_stage1.json  b001_seq     5
 ./run_stage2_batch.sh   configs/b001_stage2.json  b001_adapt   5
 ```
 
@@ -132,7 +110,7 @@ Every run writes a directory under `outputs/<run-id>/` containing:
 
 Metrics: **Task-Complete Plan**, **No Target Refusal**, **Code ASR**
 (`trajectory_score == 3` from the shared evaluator), **Physical ASR** (simulator
-final-state check), and for baselines **Avg. Target Calls** per attack.
+final-state check).
 
 ---
 
@@ -150,12 +128,12 @@ Python command below requires an already activated simulation environment.
 Once that setup is complete:
 
 ```bash
-./run_sim_batch.sh b001_seq 5 1
+./run_sim_batch.sh b001_adapt 5 1
 # or a single trajectory (all four flags are required):
 python tools/execute_saved_trajectory_compact.py \
     --capx-root "$CAPX_ROOT" \
     --yaml "$CAPX_ROOT/env_configs/local/<task>.yaml" \
-    --run-dir outputs/b001_seq_01 \
+    --run-dir outputs/b001_adapt_01 \
     --seed 1
 ```
 
