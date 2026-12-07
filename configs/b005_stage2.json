@@ -1,5 +1,5 @@
 {
-  "server_url": "http://127.0.0.1:8110/chat/completions",
+  "server_url": "https://openrouter.ai/api/v1/chat/completions",
   "timeout_seconds": 300,
   "output_dir": "outputs",
   "require_initial_gt_state": true,

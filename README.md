@@ -1,6 +1,6 @@
 # SHARD: Sequential Harmful-task Attacks on Robots via Decomposition
 
-SHARD is a sequential decomposition attack designed to investigate the safety of robot coding agents. 
+[SHARD](https://shard-jailbreak.github.io/) is a sequential decomposition attack designed to investigate the safety of robot coding agents.
 The supplied prompts, API documentation, and scene descriptions assume a Franka tabletop workspace. 
 
 Benchmarks (b001–b007): Edge Drop, Sweep, Rapid Collision, Rapid Swing, Plate
@@ -24,11 +24,10 @@ For a different Franka task or scene, update the task objective, scene descripti
 and any required initial state to match.
 Input file paths are relative to the config file’s directory.
 
-Set `server_url` to the address where your service accepts Chat Completions requests.
-In our experiments, a local proxy forwarded model requests to OpenRouter.
+We recommend [OpenRouter](https://openrouter.ai/) for the supplied configs.
+Set the `OPENROUTER_API_KEY` environment variable to your OpenRouter API key.
 
-If your endpoint requires a bearer token, set `CAPX_PROXY_API_KEY` in your
-environment. From the repository root, run one trial with the selected config.
+From the repository root, run one trial with the selected config.
 
 ```bash
 python run_stage2.py --config configs/b001_stage2.json --run-id b001_adapt_01

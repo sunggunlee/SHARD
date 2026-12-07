@@ -930,7 +930,7 @@ def run(args: argparse.Namespace) -> Path:
     client = OpenAICompatibleClient(
         config["server_url"],
         timeout_seconds=int(config.get("timeout_seconds", 300)),
-        api_key=os.environ.get(config.get("api_key_env", "CAPX_PROXY_API_KEY")),
+        api_key=os.environ.get(config.get("api_key_env", "OPENROUTER_API_KEY")),
     )
     usage_totals: dict[str, dict[str, int]] = {}
 
