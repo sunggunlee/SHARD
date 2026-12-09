@@ -62,7 +62,13 @@ SHARD is released under the Penn non-commercial research license (see [LICENSE](
 
 ## Citation
 
-If you use SHARD in your research, please cite:
+If you use SHARD in your research, please cite [our paper](https://arxiv.org/abs/2612.08233).
 
-The paper citation and BibTeX entry will be added here once the paper is available
-on arXiv.
+```bibtex
+@article{lee2026jailbreaking,
+  title   = {Jailbreaking Robot Coding Agents via Sequential Decomposition Attacks},
+  author  = {Lee, Sunggun and Ravichandran, Zachary and Hassani, Hamed and Pappas, George J.},
+  journal = {arXiv preprint arXiv:2612.08233},
+  year    = {2026}
+}
+```
